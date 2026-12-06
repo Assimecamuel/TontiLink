@@ -71,41 +71,67 @@ class _TontinesScreenState extends State<TontinesScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Entête avec bouton de création
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(tr('Mes Tontines & Groupes'), style: TontiTypography.displayMedium),
-                      const SizedBox(height: 4),
-                      Text(
-                        tr('Gérez vos cotisations, consultez les cycles et préparez les levées de fonds'),
-                        style: TontiTypography.bodySmall,
-                      ),
-                    ],
-                  ),
-                  Flexible(
-                    child: Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: 10,
-                      runSpacing: 8,
+              isDesktop
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        OutlinedButton.icon(
-                          onPressed: _openJoinDialog,
-                          icon: const Icon(Icons.vpn_key_outlined, size: 18),
-                          label: Text(tr('Rejoindre avec un code')),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(tr('Mes Tontines & Groupes'), style: TontiTypography.displayMedium),
+                            const SizedBox(height: 4),
+                            Text(
+                              tr('Gérez vos cotisations, consultez les cycles et préparez les levées de fonds'),
+                              style: TontiTypography.bodySmall,
+                            ),
+                          ],
                         ),
-                        TontiButton(
-                          label: tr('Créer une tontine'),
-                          icon: Icons.add,
-                          onPressed: widget.onCreateTontine,
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: _openJoinDialog,
+                              icon: const Icon(Icons.vpn_key_outlined, size: 18),
+                              label: Text(tr('Rejoindre avec un code')),
+                            ),
+                            TontiButton(
+                              label: tr('Créer une tontine'),
+                              icon: Icons.add,
+                              onPressed: widget.onCreateTontine,
+                            ),
+                          ],
+                        ),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr('Mes Tontines & Groupes'), style: TontiTypography.displayMedium),
+                        const SizedBox(height: 4),
+                        Text(
+                          tr('Gérez vos cotisations, consultez les cycles et préparez les levées de fonds'),
+                          style: TontiTypography.bodySmall,
+                        ),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: _openJoinDialog,
+                              icon: const Icon(Icons.vpn_key_outlined, size: 18),
+                              label: Text(tr('Rejoindre avec un code')),
+                            ),
+                            TontiButton(
+                              label: tr('Créer une tontine'),
+                              icon: Icons.add,
+                              onPressed: widget.onCreateTontine,
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
               const SizedBox(height: 24),
 
               // Barre de filtres et recherche avec Selecteur de Tontines
