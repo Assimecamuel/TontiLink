@@ -542,7 +542,7 @@ class _TontinesScreenState extends State<TontinesScreen> {
                     style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
                   ),
   end: Text(
-                    tr('Prochain bénéficiaire : {nextBeneficiaryName}', {'nextBeneficiaryName': tontine.nextBeneficiaryName}),
+                    tr('Prochain bénéficiaire : {nextBeneficiaryName}', {'nextBeneficiaryName': tontine.safeBeneficiaryName}),
                     style: TextStyle(fontSize: 11.5, color: TontiColors.darkGold, fontWeight: FontWeight.w600),
                   ),
 ),

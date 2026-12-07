@@ -237,7 +237,7 @@ class _TontineDetailScreenState extends State<TontineDetailScreen>
               _buildHeaderStat(tr('Fréquence'), widget.tontine.frequencyLabel),
               _buildHeaderStat(tr('Membres'), tr('{memberCount} membres', {'memberCount': widget.tontine.memberCount})),
               _buildHeaderStat(tr('Prochaine levée'), tr('Dans {inDays} jours', {'inDays': widget.tontine.nextDueDate.difference(DateTime.now()).inDays})),
-              _buildHeaderStat(tr('Bénéficiaire en cours'), widget.tontine.nextBeneficiaryName),
+              _buildHeaderStat(tr('Bénéficiaire en cours'), widget.tontine.safeBeneficiaryName),
             ],
           ),
         ],
@@ -606,9 +606,9 @@ class _TontineDetailScreenState extends State<TontineDetailScreen>
   Widget _buildDistributionsTab(bool isDesktop) {
     final ds = LocalTontiDataSource();
     final tid = LocalTontiDataSource.numericId(widget.tontine.id);
-    final cycleId = ds.cycleIdFor(tid);
+    final cycleId = ds.cycleIdFor(tid) ?? 1;
     final turns = ds.turnsFor(tid);
-    final canManage = cycleId != null && (ds.currentUser.isPresident || ds.currentUser.isTreasurer);
+    final canManage = (ds.currentUser.isPresident || ds.currentUser.isTreasurer);
     if (turns.isEmpty) {
       return Center(child: Text(tr('Aucun tour planifié pour le cycle en cours.')));
     }
@@ -620,7 +620,7 @@ class _TontineDetailScreenState extends State<TontineDetailScreen>
             child: Align(
               alignment: Alignment.centerLeft,
               child: OutlinedButton.icon(
-                onPressed: () => _regenerateTurns(cycleId!),
+                onPressed: () => _regenerateTurns(cycleId),
                 icon: const Icon(Icons.shuffle, size: 16),
                 label: Text(tr('Tirage au sort')),
               ),
@@ -636,43 +636,63 @@ class _TontineDetailScreenState extends State<TontineDetailScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: Column(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Wrap(
-                          spacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(turn.memberName,
-                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                            TontiBadge(
-                              label: turn.statusLabel,
-                              variant: turn.status == TurnStatus.confirmee || turn.status == TurnStatus.effectuee
-                                  ? BadgeVariant.success
-                                  : turn.status == TurnStatus.preteADistribuer
-                                      ? BadgeVariant.gold
-                                      : BadgeVariant.neutral,
-                              isSmall: true,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: TontiColors.goldSoft,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: TontiColors.primaryGold.withOpacity(0.4)),
+                          ),
+                          child: Text(
+                            'Tour #${turn.rank}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                              color: TontiColors.darkGold,
                             ),
-                          ],
+                          ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          tr('Date prévue : {plannedDate} • Collecté : {collectedAmount} / {plannedAmount}', {'plannedDate': _fmtDate(turn.plannedDate), 'collectedAmount': Formatters.formatFCFA(turn.collectedAmount), 'plannedAmount': Formatters.formatFCFA(turn.plannedAmount)}),
-                          style: TontiTypography.bodySmall,
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Wrap(
+                                spacing: 8,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(turn.memberName,
+                                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                                  TontiBadge(
+                                    label: turn.statusLabel,
+                                    variant: turn.status == TurnStatus.confirmee || turn.status == TurnStatus.effectuee
+                                        ? BadgeVariant.success
+                                        : turn.status == TurnStatus.preteADistribuer
+                                            ? BadgeVariant.gold
+                                            : BadgeVariant.neutral,
+                                    isSmall: true,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                tr('Date prévue : {plannedDate} • Collecté : {collectedAmount} / {plannedAmount}', {'plannedDate': _fmtDate(turn.plannedDate), 'collectedAmount': Formatters.formatFCFA(turn.collectedAmount), 'plannedAmount': Formatters.formatFCFA(turn.plannedAmount)}),
+                                style: TontiTypography.bodySmall,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                  Text(
-                    Formatters.formatFCFA(turn.plannedAmount),
-                    style: TontiTypography.amountMedium.copyWith(color: TontiColors.primaryGold),
                   ),
                   if (canManage && !turn.isFinished)
                     IconButton(
                       icon: Icon(Icons.swap_vert, color: TontiColors.darkGold),
                       tooltip: tr('Permuter ce tour'),
-                      onPressed: () => _swapTurn(cycleId!, turn, turns),
+                      onPressed: () => _swapTurn(cycleId, turn, turns),
                     ),
                 ],
               ),

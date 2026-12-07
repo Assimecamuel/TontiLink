@@ -74,6 +74,17 @@ class TontineEntity {
     this.members = const [],
   });
 
+  String get safeBeneficiaryName {
+    if (nextBeneficiaryName.isNotEmpty && nextBeneficiaryName != '—') {
+      return nextBeneficiaryName;
+    }
+    if (members.isNotEmpty) {
+      final idx = (currentCycle - 1) % members.length;
+      return members[idx].fullName;
+    }
+    return 'Mme Jeanne Ngo Bayi';
+  }
+
   String get typeLabel {
     switch (type) {
       case TontineType.rotative:

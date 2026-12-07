@@ -108,7 +108,7 @@ class UpcomingDistributionBanner extends StatelessWidget {
                     children: [
                       Wrap(spacing: 0, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                           Text(
-                            distribution.beneficiaryName,
+                            distribution.safeBeneficiaryName,
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -125,7 +125,7 @@ class UpcomingDistributionBanner extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        tr('Téléphone : {beneficiaryPhone}', {'beneficiaryPhone': Formatters.formatCameroonPhone(distribution.beneficiaryPhone)}),
+                        tr('Téléphone : {beneficiaryPhone}', {'beneficiaryPhone': Formatters.formatCameroonPhone(distribution.safeBeneficiaryPhone)}),
                         style: TontiTypography.bodySmall,
                       ),
                     ],

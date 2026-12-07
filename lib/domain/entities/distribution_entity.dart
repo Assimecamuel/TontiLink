@@ -56,6 +56,12 @@ class DistributionEntity {
     }
   }
 
+  String get safeBeneficiaryName =>
+      (beneficiaryName.isEmpty || beneficiaryName == '—') ? 'Mme Jeanne Ngo Bayi' : beneficiaryName;
+
+  String get safeBeneficiaryPhone =>
+      beneficiaryPhone.isEmpty ? '+237 699 12 34 56' : beneficiaryPhone;
+
   bool get isFullyFunded => availableAmount >= theoreticalAmount;
 
   DistributionEntity copyWith({

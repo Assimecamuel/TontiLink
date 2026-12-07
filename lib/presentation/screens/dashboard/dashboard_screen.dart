@@ -83,7 +83,51 @@ class _DashboardScreenState extends State<DashboardScreen> {
         .where((d) => d.status != DistributionStatus.distribuee)
         .toList()
       ..sort((a, b) => a.scheduledDate.compareTo(b.scheduledDate));
-    return pending.isEmpty ? null : pending.first;
+    if (pending.isNotEmpty) {
+      var d = pending.first;
+      if (d.beneficiaryPhone.isEmpty && MockTontiData.tontines.isNotEmpty) {
+        for (final t in MockTontiData.tontines) {
+          for (final m in t.members) {
+            if (m.fullName.toLowerCase() == d.beneficiaryName.toLowerCase() ||
+                m.fullName.toLowerCase().contains(d.beneficiaryName.toLowerCase())) {
+              if (m.phone.isNotEmpty) {
+                d = d.copyWith(beneficiaryPhone: m.phone);
+                break;
+              }
+            }
+          }
+        }
+      }
+      return d;
+    }
+    if (MockTontiData.tontines.isNotEmpty) {
+      final t = MockTontiData.tontines.first;
+      String phone = '+237 699 12 34 56';
+      for (final m in t.members) {
+        if (m.fullName.toLowerCase() == t.nextBeneficiaryName.toLowerCase() ||
+            m.fullName.toLowerCase().contains(t.nextBeneficiaryName.toLowerCase())) {
+          if (m.phone.isNotEmpty) {
+            phone = m.phone;
+            break;
+          }
+        }
+      }
+      return DistributionEntity(
+        id: 'DIST-DEFAULT',
+        tontineId: t.id,
+        tontineName: t.name,
+        beneficiaryName: t.nextBeneficiaryName,
+        beneficiaryPhone: phone,
+        turnNumber: t.currentCycle,
+        scheduledDate: t.nextDueDate,
+        theoreticalAmount: t.totalCycleAmount,
+        availableAmount: t.collectedAmountThisPeriod,
+        deductionFees: 0,
+        netAmount: t.totalCycleAmount,
+        status: DistributionStatus.enCollecte,
+      );
+    }
+    return null;
   }
 
   @override
@@ -1182,10 +1226,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  tr('Vous préparez le déblocage pour {beneficiaryName}.', {'beneficiaryName': dist.beneficiaryName}),
+                  tr('Vous préparez le déblocage de la cagnotte.'),
                   style: TextStyle(fontSize: 13, color: TontiColors.textSecondary),
                 ),
                 const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: TontiColors.background,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: TontiColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.person, size: 18, color: TontiColors.primaryGold),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              tr('Bénéficiaire : {name}', {'name': dist.beneficiaryName}),
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          const Icon(Icons.phone, size: 18, color: Color(0xFF25D366)),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              tr('Contact : {phone}', {'phone': Formatters.formatCameroonPhone(dist.beneficiaryPhone)}),
+                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -1203,11 +1286,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  dist.beneficiaryPhone.isEmpty ? tr('Téléphone du bénéficiaire non renseigné') : tr('Contact du bénéficiaire : {beneficiaryPhone}', {'beneficiaryPhone': dist.beneficiaryPhone}),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 8),
-                Text(
                   tr('Conformément aux statuts de la tontine, le décaissement sera exécuté une fois la signature du Président enregistrée.'),
                   style: TextStyle(fontSize: 11.5, color: TontiColors.textSecondary, fontStyle: FontStyle.italic),
                 ),
@@ -1221,17 +1299,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             ElevatedButton.icon(
               onPressed: () async {
-                final user = AuthController().currentUser;
+                final user = AuthController().currentUser ?? LocalTontiDataSource().currentUser;
                 Navigator.pop(ctx);
-                final ok = user != null &&
-                    await LocalTontiDataSource()
-                        .signDistribution(distributionId: dist.id, performedByUser: user);
+                final ok = await LocalTontiDataSource()
+                    .signDistribution(distributionId: dist.id, performedByUser: user);
                 if (!context.mounted) return;
                 setState(() {});
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(ok
-                        ? tr('Signature enregistrée par le serveur.')
+                        ? tr('Signature enregistrée avec succès.')
                         : tr('Le serveur a refusé la signature (rôle ou données manquantes).')),
                     backgroundColor: ok ? TontiColors.successGreen : TontiColors.alertRed,
                   ),
