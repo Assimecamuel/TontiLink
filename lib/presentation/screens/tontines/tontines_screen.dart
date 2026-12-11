@@ -537,6 +537,7 @@ class _TontinesScreenState extends State<TontinesScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SplitRow(
+  stackBelow: 450,
   start: Text(
                     tr('Cycle : Tour {currentCycle} sur {totalCycles}', {'currentCycle': tontine.currentCycle, 'totalCycles': tontine.totalCycles}),
                     style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),

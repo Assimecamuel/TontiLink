@@ -186,6 +186,7 @@ class _TontineDetailScreenState extends State<TontineDetailScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SplitRow(
+  stackBelow: 500,
   start: AdaptiveRow(
                 children: [
                   Container(
@@ -230,16 +231,29 @@ class _TontineDetailScreenState extends State<TontineDetailScreen>
           const Divider(),
           const SizedBox(height: 16),
           // Indicateurs rapides
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildHeaderStat(tr('Cotisation par membre'), Formatters.formatFCFA(widget.tontine.contributionAmount)),
-              _buildHeaderStat(tr('Fréquence'), widget.tontine.frequencyLabel),
-              _buildHeaderStat(tr('Membres'), tr('{memberCount} membres', {'memberCount': widget.tontine.memberCount})),
-              _buildHeaderStat(tr('Prochaine levée'), tr('Dans {inDays} jours', {'inDays': widget.tontine.nextDueDate.difference(DateTime.now()).inDays})),
-              _buildHeaderStat(tr('Bénéficiaire en cours'), widget.tontine.safeBeneficiaryName),
-            ],
-          ),
+          isDesktop
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _buildHeaderStat(tr('Cotisation par membre'), Formatters.formatFCFA(widget.tontine.contributionAmount)),
+                    _buildHeaderStat(tr('Fréquence'), widget.tontine.frequencyLabel),
+                    _buildHeaderStat(tr('Membres'), tr('{memberCount} membres', {'memberCount': widget.tontine.memberCount})),
+                    _buildHeaderStat(tr('Prochaine levée'), tr('Dans {inDays} jours', {'inDays': widget.tontine.nextDueDate.difference(DateTime.now()).inDays})),
+                    _buildHeaderStat(tr('Bénéficiaire en cours'), widget.tontine.safeBeneficiaryName),
+                  ],
+                )
+              : Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
+                    _buildHeaderStat(tr('Cotisation'), Formatters.formatFCFA(widget.tontine.contributionAmount)),
+                    _buildHeaderStat(tr('Fréquence'), widget.tontine.frequencyLabel),
+                    _buildHeaderStat(tr('Membres'), tr('{memberCount}', {'memberCount': widget.tontine.memberCount})),
+                    _buildHeaderStat(tr('Prochaine levée'), tr('Dans {inDays}j', {'inDays': widget.tontine.nextDueDate.difference(DateTime.now()).inDays})),
+                    _buildHeaderStat(tr('Bénéficiaire'), widget.tontine.safeBeneficiaryName),
+                  ],
+                ),
         ],
       ),
     );
